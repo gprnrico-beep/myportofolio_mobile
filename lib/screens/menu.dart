@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'project_form.dart';
 import '../widgets/left_drawer.dart';
 import '../widgets/project_card.dart';
+import 'experience_form.dart';
 
 class ItemHomepage {
   final String name;
@@ -17,6 +18,7 @@ class MyHomePage extends StatelessWidget {
   final List<ItemHomepage> items = const [
     ItemHomepage('Lihat Proyek', Icons.folder, Colors.blue),
     ItemHomepage('Tambah Proyek', Icons.add_circle, Colors.green),
+    ItemHomepage('Tambah Pengalaman', Icons.work, Colors.deepPurple),
     ItemHomepage('Logout', Icons.logout, Colors.red),
   ];
 
@@ -98,6 +100,13 @@ class MyHomePage extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) => const ProjectFormPage(),
+                        ),
+                      );
+                    }else if (item.name == 'Tambah Pengalaman') {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ExperienceFormPage(),
                         ),
                       );
                     }
