@@ -68,3 +68,55 @@ Contohnya, pada proyek ini `BuildContext` digunakan untuk mengakses `ScaffoldMes
 Hot reload adalah fitur untuk melihat perubahan kode secara langsung tanpa harus menjalankan ulang aplikasi dari awal. Hot reload juga mempertahankan state aplikasi yang sedang berjalan.
 
 Sedangkan hot restart akan menjalankan ulang aplikasi dari awal sehingga state sebelumnya akan direset. Hot reload biasanya digunakan ketika mengubah tampilan atau warna. Hot restart diperlukan ketika perubahan berkaitan dengan inisialisasi aplikasi. Full restart diperlukan jika perubahan membutuhkan proses build ulang, misalnya perubahan konfigurasi native atau plugin.
+
+
+### Tugas 8
+
+
+**1. Jelaskan bagaimana cara kerja `Navigator.push()`, `Navigator.pushReplacement()`, dan `Navigator.pop()` dalam navigasi Flutter. Metode apa yang kamu gunakan untuk navigasi dari tombol pada halaman utama? Bagaimana cara kembali ke halaman utama melalui Drawer?**
+
+Dalam Flutter, `Navigator` digunakan untuk berpindah dari satu halaman ke halaman lainnya. Ada beberapa metode yang bisa digunakan, di antaranya `push()`, `pushReplacement()`, dan `pop()`.
+
+`Navigator.push()` digunakan ketika kita ingin membuka halaman baru tanpa menghilangkan halaman sebelumnya. Jadi, pengguna masih bisa kembali ke halaman sebelumnya dengan menekan tombol Back.
+
+`Navigator.pushReplacement()` digunakan untuk berpindah halaman sekaligus menggantikan halaman yang sedang dibuka. Sedangkan `Navigator.pop()` digunakan untuk menutup halaman yang sedang aktif dan kembali ke halaman sebelumnya.
+
+Pada proyek ini, saya menggunakan `Navigator.push()` ketika pengguna menekan tombol Tambah Proyek dan Tambah Pengalaman di halaman Home. Saya juga menggunakan metode yang sama pada menu Add Project dan Add Experience di Drawer.
+
+Untuk kembali ke halaman Home melalui Drawer, saya menggunakan `Navigator.pushReplacement()`. Dengan cara ini, halaman Home menjadi halaman yang aktif tanpa menumpuk halaman Home baru di atas halaman sebelumnya.
+
+**2. Bagaimana cara memastikan setiap halaman Flutter memiliki struktur yang konsisten? Jelaskan peran `Scaffold`, `AppBar`, dan `Drawer` dalam menjaga konsistensi tersebut. Berikan contoh bagaimana kamu menggunakan tema warna yang sama pada beberapa halaman.**
+
+Agar tampilan setiap halaman tetap konsisten, saya menggunakan struktur dasar yang sama, yaitu `Scaffold`, `AppBar`, dan `Drawer`.
+
+`Scaffold` berfungsi sebagai kerangka utama halaman yang menampung bagian seperti AppBar, Drawer, dan body. `AppBar` digunakan untuk menampilkan judul halaman di bagian atas, sedangkan `Drawer` digunakan sebagai menu navigasi untuk berpindah halaman.
+
+Dalam proyek ini, halaman Home, Tambah Proyek, dan Tambah Pengalaman sama-sama menggunakan `Scaffold` dan `LeftDrawer`. Dengan begitu, pengguna tidak perlu mempelajari cara navigasi yang berbeda di setiap halaman.
+
+Saya juga menggunakan warna biru pada AppBar agar tampilan antarhalaman terlihat seragam. Warna utama aplikasi sendiri diatur melalui `ColorScheme.fromSeed()` pada `MaterialApp`.
+
+**3. Jelaskan mengapa kamu memilih pendekatan layout tertentu untuk form yang kamu buat. Bagaimana penggunaan `Padding`, `SizedBox`, dan widget scroll membantu form tetap mudah digunakan pada layar dengan ruang terbatas?**
+
+Pada halaman Tambah Pengalaman, saya menggunakan `Column` karena komponen form lebih mudah disusun secara berurutan dari atas ke bawah. Saya juga menggunakan `SingleChildScrollView` supaya pengguna tetap bisa melihat dan mengisi semua bagian form, terutama ketika layar memiliki ukuran yang kecil atau keyboard sedang terbuka.
+
+Selain itu, saya menggunakan `Padding` untuk memberikan jarak antara form dan tepi layar agar tampilannya tidak terlalu rapat. `SizedBox` digunakan untuk mengatur jarak antarbagian, seperti antara judul, input, dan tombol simpan.
+
+Menurut saya, penggunaan widget tersebut membuat form lebih rapi dan nyaman digunakan, karena pengguna bisa mengisi setiap bagian tanpa merasa tampilan terlalu penuh.
+
+**4. Jelaskan peran `GlobalKey<FormState>`, `validator`, dan `FormState.validate()` dalam validasi form. Berikan contoh input yang ditolak oleh validator dan jelaskan mengapa validasi diperlukan meskipun sudah menggunakan keyboard atau input type yang sesuai.**
+
+Pada form Tambah Pengalaman, saya menggunakan `GlobalKey<FormState>` untuk mengakses dan mengatur proses validasi pada widget `Form`.
+
+Kemudian, `validator` digunakan untuk memeriksa apakah data yang dimasukkan pengguna sudah sesuai dengan ketentuan. Jika data tidak sesuai, validator akan menampilkan pesan kesalahan pada bagian input tersebut. Jika data sudah benar, validator akan mengembalikan `null`.
+
+Sementara itu, `FormState.validate()` digunakan untuk menjalankan semua validator yang ada pada form. Pada proyek ini, ketika tombol Simpan Pengalaman ditekan, aplikasi akan memeriksa seluruh input menggunakan `_formKey.currentState!.validate()`. Jika semua data valid, aplikasi akan menampilkan data yang sudah diisi dalam sebuah `AlertDialog`.
+
+Contohnya, jika nama pengalaman hanya diisi dengan spasi, data tersebut akan ditolak karena saya menggunakan `trim().isEmpty` untuk memeriksanya. Selain itu, tanggal selesai juga tidak boleh lebih awal daripada tanggal mulai.
+
+Validasi tetap diperlukan meskipun kita sudah menggunakan keyboard atau tipe input tertentu. Hal ini karena keyboard hanya membantu pengguna memasukkan data, tetapi belum tentu menjamin bahwa data tersebut benar. Oleh karena itu, validasi diperlukan agar data yang dimasukkan benar-benar sesuai dengan aturan yang sudah ditentukan.
+
+**5. Penggunaan AI**
+
+Dalam mengerjakan tugas ini, saya menggunakan ChatGPT sebagai alat bantu untuk memahami instruksi, mempelajari beberapa widget Flutter, menyusun halaman form, dan membantu mencari penyebab kesalahan pada kode.
+
+Saya juga menggunakan bantuan AI untuk memahami proses navigasi dan validasi form. Setelah mendapatkan arahan, saya menyesuaikan kode dengan proyek yang sudah dibuat sebelumnya, mempelajari fungsi setiap bagian, dan melakukan pengecekan menggunakan `flutter analyze` untuk memastikan tidak ada masalah pada kode.

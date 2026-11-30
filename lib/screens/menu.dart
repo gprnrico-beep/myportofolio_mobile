@@ -8,6 +8,7 @@ import '../widgets/project_card.dart';
 import 'project_form.dart';
 import 'experience_form.dart';
 import 'projects_page.dart';
+import 'experiences_page.dart';
 import 'login.dart';
 
 class ItemHomepage {
@@ -24,6 +25,7 @@ class MyHomePage extends StatelessWidget {
   final List<ItemHomepage> items = const [
     ItemHomepage('Lihat Proyek', Icons.folder, Colors.blue),
     ItemHomepage('Tambah Proyek', Icons.add_circle, Colors.green),
+    ItemHomepage('Lihat Pengalaman', Icons.work_outline, Colors.orange),
     ItemHomepage('Tambah Pengalaman', Icons.work, Colors.deepPurple),
     ItemHomepage('Logout', Icons.logout, Colors.red),
   ];
@@ -101,6 +103,13 @@ class MyHomePage extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) => const ProjectFormPage(),
+                        ),
+                      );
+                    } else if (item.name == 'Lihat Pengalaman') {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ExperiencesPage(),
                         ),
                       );
                     } else if (item.name == 'Tambah Pengalaman') {

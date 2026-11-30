@@ -1,6 +1,9 @@
 
-import 'package:flutter/foundation.dart';
-import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../services/api_client.dart';
+import '../screens/login.dart';
 
 class AuthProvider extends ChangeNotifier {
   final ApiClient _apiClient = ApiClient();
@@ -25,7 +28,6 @@ class AuthProvider extends ChangeNotifier {
     try {
       _token = await _apiClient.login(username, password);
       _username = username;
-
       return true;
     } catch (e) {
       _errorMessage = e.toString();
@@ -37,15 +39,51 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    if (_token == null) return;
+    final currentToken = _token;
+
+    if (currentToken == null) return;
+
+    _token = null;
+    _username = null;
+    _errorMessage = null;
+    notifyListeners();
 
     try {
-      await _apiClient.logout(_token!);
-    } finally {
-      _token = null;
-      _username = null;
-      _errorMessage = null;
-      notifyListeners();
+      await _apiClient.logout(currentToken);
+    } catch (e) {
+      debugPrint('Logout API gagal: $e');
     }
+  }
+
+  // Menangani token yang ditolak backend.
+  Future<void> handleUnauthorized() async {
+    _token = null;
+    _username = null;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  // Memastikan pengguna login sebelum mengakses halaman tertentu.
+  static Future<bool> ensureLoggedIn(BuildContext context) async {
+    final authProvider = context.read<AuthProvider>();
+
+    if (authProvider.isLoggedIn) {
+      return true;
+    }
+
+    final shouldLogin = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const LoginPage(),
+      ),
+    );
+
+    return shouldLogin == true && authProvider.isLoggedIn;
+  }
+
+  @override
+  void dispose() {
+    _apiClient.dispose();
+    super.dispose();
   }
 }
