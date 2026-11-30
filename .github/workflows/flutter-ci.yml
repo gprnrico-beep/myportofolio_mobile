@@ -27,7 +27,7 @@ jobs:
         run: flutter pub get
 
       - name: Generate JSON serialization files
-        run: dart run build_runner build --delete-conflicting-outputs
+        run: dart run build_runner build
 
       - name: Analyze Flutter code
         run: flutter analyze

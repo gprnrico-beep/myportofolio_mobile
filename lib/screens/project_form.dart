@@ -1,6 +1,10 @@
 
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
 import '../widgets/left_drawer.dart';
+import '../providers/auth_provider.dart';
+import '../services/api_client.dart';
 
 class ProjectFormPage extends StatefulWidget {
   const ProjectFormPage({super.key});
@@ -12,11 +16,13 @@ class ProjectFormPage extends StatefulWidget {
 class _ProjectFormPageState extends State<ProjectFormPage> {
   final _formKey = GlobalKey<FormState>();
 
-  String _projectName = "";
-  String _description = "";
-  String _category = "Web Development";
-  String _technologies = "";
-  String _projectLink = "";
+  String _projectName = '';
+  String _description = '';
+  String _category = 'Web Development';
+  String _technologies = '';
+  String _projectLink = '';
+
+  bool _isLoading = false;
 
   final List<String> _categories = [
     'Web Development',
@@ -25,6 +31,83 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
     'Data Science',
     'Other',
   ];
+
+  Future<void> _saveProject() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final token = context.read<AuthProvider>().token;
+
+    if (token == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Silakan login terlebih dahulu.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    final apiClient = ApiClient();
+
+    try {
+      await apiClient.createProject(
+        token: token,
+        title: _projectName,
+        category: _category,
+        description: _description,
+      );
+
+      if (!mounted) return;
+
+      await showDialog(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            title: const Text('Proyek Berhasil Disimpan'),
+            content: Text(
+              'Nama: $_projectName\n'
+              'Kategori: $_category\n'
+              'Deskripsi: $_description\n'
+              'Teknologi: $_technologies\n'
+              'Link: $_projectLink',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                },
+                child: const Text('OK'),
+              ),
+            ],
+          );
+        },
+      );
+
+      if (!mounted) return;
+
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal menyimpan proyek: $e'),
+          duration: const Duration(seconds: 6),
+        ),
+      );
+    } finally {
+      apiClient.dispose();
+
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,16 +134,13 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
               ),
               const SizedBox(height: 20),
 
-              // Nama Proyek
               TextFormField(
                 decoration: const InputDecoration(
                   labelText: 'Nama Proyek',
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (value) {
-                  setState(() {
-                    _projectName = value;
-                  });
+                  _projectName = value;
                 },
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -71,7 +151,6 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
               ),
               const SizedBox(height: 16),
 
-              // Deskripsi
               TextFormField(
                 maxLines: 5,
                 decoration: const InputDecoration(
@@ -80,9 +159,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                   alignLabelWithHint: true,
                 ),
                 onChanged: (value) {
-                  setState(() {
-                    _description = value;
-                  });
+                  _description = value;
                 },
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -93,7 +170,6 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
               ),
               const SizedBox(height: 16),
 
-              // Kategori
               DropdownButtonFormField<String>(
                 initialValue: _category,
                 decoration: const InputDecoration(
@@ -114,35 +190,28 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
               ),
               const SizedBox(height: 16),
 
-              // Teknologi
               TextFormField(
                 decoration: const InputDecoration(
                   labelText: 'Teknologi yang Digunakan',
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (value) {
-                  setState(() {
-                    _technologies = value;
-                  });
+                  _technologies = value;
                 },
               ),
               const SizedBox(height: 16),
 
-              // Link Proyek
               TextFormField(
                 decoration: const InputDecoration(
                   labelText: 'Link Proyek',
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (value) {
-                  setState(() {
-                    _projectLink = value;
-                  });
+                  _projectLink = value;
                 },
               ),
               const SizedBox(height: 24),
 
-              // Tombol Simpan
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -152,47 +221,12 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                     foregroundColor:
                         WidgetStateProperty.all(Colors.white),
                   ),
-                  onPressed: () {
-                    if (_formKey.currentState!.validate()) {
-                      showDialog(
-                        context: context,
-                        builder: (context) {
-                          return AlertDialog(
-                            title: const Text('Proyek Berhasil Disimpan'),
-                            content: SingleChildScrollView(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Nama: $_projectName'),
-                                  Text('Deskripsi: $_description'),
-                                  Text('Kategori: $_category'),
-                                  Text('Teknologi: $_technologies'),
-                                  Text('Link: $_projectLink'),
-                                ],
-                              ),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                  _formKey.currentState!.reset();
-                                  setState(() {
-                                    _projectName = "";
-                                    _description = "";
-                                    _category = "Web Development";
-                                    _technologies = "";
-                                    _projectLink = "";
-                                  });
-                                },
-                                child: const Text('OK'),
-                              ),
-                            ],
-                          );
-                        },
-                      );
-                    }
-                  },
-                  child: const Text('Simpan'),
+                  onPressed: _isLoading ? null : _saveProject,
+                  child: _isLoading
+                      ? const CircularProgressIndicator(
+                          color: Colors.white,
+                        )
+                      : const Text('Simpan'),
                 ),
               ),
             ],

@@ -1,8 +1,14 @@
+
 import 'package:material_ui/material_ui.dart';
-import 'project_form.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/auth_provider.dart';
 import '../widgets/left_drawer.dart';
 import '../widgets/project_card.dart';
+import 'project_form.dart';
 import 'experience_form.dart';
+import 'projects_page.dart';
+import 'login.dart';
 
 class ItemHomepage {
   final String name;
@@ -31,7 +37,6 @@ class MyHomePage extends StatelessWidget {
         foregroundColor: Colors.white,
       ),
       drawer: const LeftDrawer(),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -45,7 +50,6 @@ class MyHomePage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-
             Row(
               children: const [
                 Expanded(
@@ -70,9 +74,7 @@ class MyHomePage extends StatelessWidget {
                 ),
               ],
             ),
-
             const SizedBox(height: 24),
-
             const Text(
               'Menu Portofolio',
               style: TextStyle(
@@ -81,34 +83,53 @@ class MyHomePage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-
             ...items.map(
               (item) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: ItemCard(
                   item: item,
                   onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Kamu telah menekan tombol ${item.name}!',
+                    if (item.name == 'Lihat Proyek') {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ProjectsPage(),
                         ),
-                      ),
-                    );
-                    if (item.name == 'Tambah Proyek') {
+                      );
+                    } else if (item.name == 'Tambah Proyek') {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const ProjectFormPage(),
                         ),
                       );
-                    }else if (item.name == 'Tambah Pengalaman') {
+                    } else if (item.name == 'Tambah Pengalaman') {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const ExperienceFormPage(),
                         ),
                       );
+                    } else if (item.name == 'Logout') {
+                      context.read<AuthProvider>().logout().then((_) {
+                        if (!context.mounted) return;
+
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const LoginPage(),
+                          ),
+                          (route) => false,
+                        );
+                      }).catchError((error) {
+                        if (!context.mounted) return;
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Logout gagal: $error'),
+                          ),
+                        );
+                      });
                     }
                   },
                 ),
@@ -160,4 +181,3 @@ class InfoCard extends StatelessWidget {
     );
   }
 }
-
